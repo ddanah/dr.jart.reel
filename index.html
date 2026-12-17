@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>릴스</title>
+<style>
+:root{color-scheme:dark;--ink:#fff;--dim:rgba(255,255,255,.75)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{position:relative;height:100vh;height:100dvh;max-width:430px;margin:0 auto;background:#000;overflow:hidden}
+@media(min-width:500px){#app{border-radius:28px;height:min(100dvh,932px);top:50%;transform:translateY(-50%);box-shadow:0 0 0 1px #222}}
+#feed{position:absolute;inset:0;bottom:calc(50px + env(safe-area-inset-bottom));overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#feed::-webkit-scrollbar{display:none}
+.s{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#111}
+.s video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.ph b{display:block;font-size:64px;line-height:1;font-weight:800;opacity:.9}
+.ph p{margin:10px 0 0;color:var(--dim);font-size:14px}
+.ph0{background:linear-gradient(160deg,#ff5f6d,#7b2ff7)}
+.ph1{background:linear-gradient(160deg,#00c6a7,#1e4fd8)}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,transparent 18%,transparent 55%,rgba(0,0,0,.6) 100%)}
+.prog{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.25)}
+.prog i{display:block;height:100%;width:0;background:#fff}
+</style>
+
+<style>
+#top{position:absolute;z-index:5;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:4px}
+#top button{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
+</style>
+<header id="top">
+  <h1>릴스 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></h1>
+  <button id="pick" aria-label="영상 선택"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 015.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z"/><circle cx="12" cy="13" r="3.8"/></svg></button>
+</header>
+
+<style>
+.side{position:absolute;z-index:3;right:8px;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.side button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:44px;font-size:12.5px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.side svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.like.on svg path{fill:#ff3040;stroke:#ff3040}
+.like.on svg{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25)}}
+.disc{width:30px;height:30px;border-radius:7px;border:2px solid #fff;background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)}
+.meta{position:absolute;z-index:3;left:14px;right:72px;bottom:18px;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.who{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14.5px}
+.av{width:32px;height:32px;border-radius:50%;flex:none;border:1.5px solid #fff}
+.fol{border:1px solid rgba(255,255,255,.8);border-radius:8px;padding:4px 10px;font-size:13.5px;font-weight:600}
+.fol.on{border-color:rgba(255,255,255,.35);color:var(--dim)}
+.cap{margin:10px 0 0;font-size:14px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.cap.open{-webkit-line-clamp:6}
+.mus{margin-top:9px;display:flex;align-items:center;gap:6px;font-size:13px;overflow:hidden;width:200px}
+.mus span{white-space:nowrap;display:inline-block;animation:mq 9s linear infinite;padding-left:4px}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.big{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none}
+.big.go{animation:bh .8s ease-out}
+@keyframes bh{15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(.95)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.snd{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.snd.show{opacity:1}
+</style>
+
+<style>
+#tabs{position:absolute;z-index:6;left:0;right:0;bottom:0;height:calc(50px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#000;border-top:.5px solid #262626;display:flex;justify-content:space-around;align-items:center}
+#tabs button{width:52px;height:48px;display:grid;place-items:center}
+#tabs .me{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ffb36b,#ff5f8a)}
+#sheet{position:absolute;z-index:9;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
+#sheet.open{display:flex}
+#sheet div{width:100%;background:#1c1c1e;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#sheet h2{margin:0 0 4px;font-size:17px}
+#sheet p{margin:0 0 14px;color:#aaa;font-size:14px}
+#sheet label,#sheet .x{display:block;text-align:center;padding:13px;border-radius:12px;font-weight:600;font-size:16px;margin-top:8px}
+#sheet label{background:#0095f6}
+#sheet .x{width:100%;background:#2c2c2e}
+#sheet input{display:none}
+</style>
+
+<div id="app">
+  <div id="feed"></div>
+  <nav id="tabs">
+    <button aria-label="홈"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg></button>
+    <button aria-label="검색"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    <button aria-label="릴스"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8h18M9 3l3 5M14.5 3l3 5"/><path d="M10 11.5v5.5l4.8-2.75z" fill="#fff"/></svg></button>
+    <button aria-label="메시지"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M21 3L3 10.5l7 3 3 7.5z"/><path d="M10 13.5L21 3"/></svg></button>
+    <button aria-label="프로필"><span class="me"></span></button>
+  </nav>
+  <div id="sheet" role="dialog" aria-label="영상 선택">
+    <div>
+      <h2>미리보기 영상 고르기</h2>
+      <p>휴대폰이나 컴퓨터에서 영상 두 개를 고르면 바로 피드에 들어갑니다. 이 기기에서만 보이고 저장되지는 않아요.</p>
+      <label>영상 2개 선택<input id="file" type="file" accept="video/*" multiple></label>
+      <button class="x" id="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const feed=document.getElementById('feed');
+// 영상 파일 이름 (index.html과 같은 폴더에 두세요)
+const NAMES=['아침일상_숏츠_v3.mp4','출근길_숏츠_하트패치.mp4'];
+// 맥에서 올리면 한글 파일명이 자모 분리(NFD)되어 저장될 수 있어 두 형태 모두 시도합니다
+const CANDS=NAMES.map(n=>[...new Set([n.normalize('NFC'),n.normalize('NFD')])].map(x=>encodeURIComponent(x)));
+const tryIdx=[0,0];
+let srcs=CANDS.map(c=>c[0]), ok=[true,true], muted=true, cur=-1, timer=0;
+const INFO=[
+  {user:'late.girl',av:'#2D6EC4',cap:'10시 17분 기상… 현실 아침 일상 ☀️ 피부 맘에 든다ㅎㅎ #아침일상 #브이로그 #릴스',mus:'late.girl · 오리지널 오디오'},
+  {user:'subwayyyy',av:'#A6DBCA',cap:'지하철 기다리면서 하트패치 붙이고 출근길 메이크업 끝! 💗 #출근길메이크업 #하트패치',mus:'subwayyyy · 오리지널 오디오'}
+];
+const heart='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.3 4.4 6.7C19.5 15.9 12 20.5 12 20.5z"/></svg>';
+const fmt=n=>n>=10000?(n/10000).toFixed(1).replace('.0','')+'만':n.toLocaleString('ko-KR');
+
+function slide(i){
+  const k=i%2,d=INFO[k],s=document.createElement('section');
+  s.className='s';s.dataset.i=i;s.dataset.k=k;
+  const likes=k?8421:23756;
+  s.innerHTML=`<div class="ph ph${k}"><div><b>${k+1}</b><p>영상 ${k+1} 자리</p></div></div>
+  <video playsinline webkit-playsinline muted preload="none"></video>
+  <div class="shade"></div>
+  <div class="big"><svg width="110" height="110" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.3 4.4 6.7C19.5 15.9 12 20.5 12 20.5z" fill="#fff"/></svg></div>
+  <div class="snd"></div>
+  <div class="side">
+    <button class="like" data-n="${likes}">${heart}<span>${fmt(likes)}</span></button>
+    <button><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 01-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1120.5 12z"/></svg><span>${k?'97':'412'}</span></button>
+    <button><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M21 3L3 10.5l7 3 3 7.5z"/><path d="M10 13.5L21 3"/></svg><span>${k?'53':'1,208'}</span></button>
+    <button aria-label="더보기"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    <span class="disc" style="background:${d.av}"></span>
+  </div>
+  <div class="meta">
+    <div class="who"><span class="av" style="background:${d.av}"></span>${d.user}<button class="fol">팔로우</button></div>
+    <p class="cap">${d.cap}</p>
+    <div class="mus"><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff" style="flex:none"><path d="M9 17.5V5l11-2v12.5"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="15.5" r="2.8"/><path d="M9 5l11-2v3L9 8z"/></svg><span>${d.mus} &nbsp;•&nbsp; ${d.mus} &nbsp;•&nbsp;</span></div>
+  </div>
+  <div class="prog"><i></i></div>`;
+  return s;
+}
+function add(n){for(let j=0;j<n;j++)feed.appendChild(slide(feed.children.length))}
+add(6);
+
+function vid(s){return s&&s.querySelector('video')}
+function load(s){const v=vid(s);if(!v)return;const k=+s.dataset.k;if(ok[k]&&!v.getAttribute('src')){v.src=srcs[k];v.preload='auto';v.load()}}
+function unload(s){const v=vid(s);if(v&&v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load();s.classList.remove('ready')}}
+
+function advance(){const n=feed.children[cur+1];if(n)n.scrollIntoView({behavior:'smooth'})}
+
+function play(s){
+  clearInterval(timer);
+  const v=vid(s),k=+s.dataset.k,bar=s.querySelector('.prog i');
+  if(ok[k]&&v.getAttribute('src')){
+    v.currentTime=0;v.muted=muted;
+    const p=v.play();if(p)p.catch(()=>{v.muted=true;muted=true;v.play().catch(()=>{})});
+  }else{
+    // no video yet: show placeholder for 5s, then move on
+    let t=0;bar.style.width='0';
+    timer=setInterval(()=>{t+=100;bar.style.width=(t/50)+'%';if(t>=5000){clearInterval(timer);advance()}},100);
+  }
+}
+
+const io=new IntersectionObserver(es=>{
+  for(const e of es){
+    if(e.isIntersecting&&e.intersectionRatio>.6){
+      const s=e.target,i=+s.dataset.i;if(i===cur)continue;
+      const old=feed.children[cur];if(old){const ov=vid(old);if(ov)ov.pause()}
+      cur=i;
+      if(i>=feed.children.length-3){add(4);[...feed.children].slice(-4).forEach(c=>io.observe(c))}
+      [...feed.children].forEach((c,j)=>{Math.abs(j-i)<=1?load(c):unload(c)});
+      play(s);
+    }
+  }
+},{root:feed,threshold:[.6]});
+[...feed.children].forEach(c=>io.observe(c));
+
+feed.addEventListener('timeupdate',e=>{const v=e.target,s=v.closest('.s');if(v.duration)s.querySelector('.prog i').style.width=(v.currentTime/v.duration*100)+'%'},true);
+feed.addEventListener('ended',e=>{if(+e.target.closest('.s').dataset.i===cur)advance()},true);
+feed.addEventListener('loadeddata',e=>{e.target.closest('.s').querySelector('.ph').style.display='none'},true);
+feed.addEventListener('error',e=>{
+  const v=e.target;if(v.tagName!=='VIDEO'||!v.getAttribute('src'))return;
+  const s=v.closest('.s'),k=+s.dataset.k;
+  if(srcs[k]===CANDS[k][tryIdx[k]]&&tryIdx[k]<CANDS[k].length-1){
+    tryIdx[k]++;srcs[k]=CANDS[k][tryIdx[k]];
+    feed.querySelectorAll('.s[data-k="'+k+'"] video[src]').forEach(x=>{x.src=srcs[k];x.load()});
+    if(+s.dataset.i===cur)setTimeout(()=>play(s),300);
+    return;
+  }
+  ok[k]=false;v.removeAttribute('src');
+  s.querySelector('.ph').style.display='';
+  if(+s.dataset.i===cur)play(s);
+},true);
+
+const sndIcon=m=>m?'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+
+let lastTap=0,tapT=0;
+function like(s,force){const b=s.querySelector('.like'),on=force||!b.classList.contains('on');b.classList.toggle('on',on);const n=+b.dataset.n+(on?1:0);b.querySelector('span').textContent=fmt(n)}
+feed.addEventListener('click',e=>{
+  const s=e.target.closest('.s');if(!s)return;
+  if(e.target.closest('.like')){like(s);return}
+  const f=e.target.closest('.fol');if(f){f.classList.toggle('on');f.textContent=f.classList.contains('on')?'팔로잉':'팔로우';return}
+  const c=e.target.closest('.cap');if(c){c.classList.toggle('open');return}
+  if(e.target.closest('.side,.meta'))return;
+  const now=Date.now();
+  if(now-lastTap<300){clearTimeout(tapT);lastTap=0;like(s,true);const h=s.querySelector('.big');h.classList.remove('go');void h.offsetWidth;h.classList.add('go');return}
+  lastTap=now;
+  tapT=setTimeout(()=>{
+    muted=!muted;const v=vid(s);if(v){v.muted=muted;if(v.paused&&v.getAttribute('src'))v.play().catch(()=>{})}
+    const d=s.querySelector('.snd');d.innerHTML=sndIcon(muted);d.classList.add('show');setTimeout(()=>d.classList.remove('show'),700);
+  },300);
+});
+
+document.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();advance()}if(e.key==='ArrowUp'){e.preventDefault();const p=feed.children[cur-1];if(p)p.scrollIntoView({behavior:'smooth'})}});
+
+const sheet=document.getElementById('sheet');
+document.getElementById('pick').onclick=()=>sheet.classList.add('open');
+document.getElementById('close').onclick=()=>sheet.classList.remove('open');
+document.getElementById('file').onchange=e=>{
+  const fs=[...e.target.files].slice(0,2);if(!fs.length)return;
+  srcs=[URL.createObjectURL(fs[0]),URL.createObjectURL(fs[1]||fs[0])];ok=[true,true];
+  [...feed.children].forEach(unload);
+  [...feed.children].forEach((c,j)=>{if(Math.abs(j-cur)<=1)load(c)});
+  sheet.classList.remove('open');play(feed.children[cur]);
+};
+document.addEventListener('visibilitychange',()=>{const v=vid(feed.children[cur]);if(!v)return;document.hidden?v.pause():v.getAttribute('src')&&v.play().catch(()=>{})});
+}
+</script>
+</body>
+</html>
